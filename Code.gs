@@ -18,7 +18,7 @@ var MAX_OPS = 60;               // operations accepted per POST
 var MAX_BODY = 4000000;         // characters per POST (photos are compressed client-side)
 
 var HEAD = {
-  Items:  ['id', 'type', 'name', 'imageUrl', 'color', 'brand', 'price', 'season', 'tags', 'favorite', 'created'],
+  Items:  ['id', 'type', 'name', 'imageUrl', 'color', 'brand', 'price', 'season', 'tags', 'favorite', 'created', 'archived'],
   Logs:   ['id', 'date', 'itemIds', 'comboId', 'mood', 'notes'],
   Combos: ['id', 'name', 'itemIds']
 };
@@ -245,6 +245,9 @@ function sheet_(name) {
     sh.getRange(1, 1, sh.getMaxRows(), n).setNumberFormat('@');          // keep dates/ids as text
     sh.getRange(1, 1, 1, n).setValues([HEAD[name]]).setFontWeight('bold').setBackground('#fde9ef');
     sh.setFrozenRows(1);
+  } else if (name === 'Items' && sh.getLastColumn() < HEAD.Items.length) {
+    // Add the archive field to existing sheets without changing current item columns.
+    sh.getRange(1, HEAD.Items.length).setValue('archived').setFontWeight('bold').setBackground('#fde9ef');
   }
   return sh;
 }

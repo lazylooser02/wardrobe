@@ -33,7 +33,7 @@ Run `enableHostedUi()`, add `index.html` to the project, and open the `/exec` UR
 
 ## Features
 - **Today:** greeting, today's outfit status, week count, day streak, "Need inspiration?" suggestions that favor pieces you haven't worn lately, a "Due for a wear" shelf, and an iPhone install tip.
-- **Closet:** Two categories (Tops and Pants), search, 8 sort options, favorites, photo from camera or library (compressed), image URLs, color, brand, price, season and tags. You can edit or delete pieces.
+- **Closet:** Two categories (Tops and Pants), search, 8 sort options, favorites, photo from camera or library (compressed), image URLs, color, brand, price, season and tags. You can edit, archive and restore, or delete pieces.
 - **Combos:** save any set of pieces and wear it in one tap.
 - **Log:** several pieces per outfit, mood, notes, grouped by month.
 - **Insights:** outfits by weekday, a 5-week calendar, most worn, best cost per wear, closet value, never-worn count.
