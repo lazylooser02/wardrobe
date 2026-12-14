@@ -103,7 +103,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions{display:flex;gap:9px;margin-top:18px}.actions .btn{flex:1}
 .photo{height:170px;border-radius:18px;border:2px dashed var(--line);background:linear-gradient(145deg,var(--pink-s),var(--lav-s));display:grid;place-items:center;text-align:center;color:var(--muted);font-weight:800;font-size:13px;overflow:hidden;margin-bottom:13px;cursor:pointer;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.photo span{font-size:34px;display:block}
-.dimg{width:min(100%,400px);height:auto;aspect-ratio:4/5;max-height:56dvh;border-radius:20px;overflow:hidden;margin:0 auto 16px;font-size:64px}.dimg.ph{height:auto;aspect-ratio:4/5;max-height:56dvh}.dimg img{object-fit:contain;background:linear-gradient(145deg,var(--pink-s),var(--lav-s))}
+.detail-layout{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:center}.detail-info{min-width:0}.detail-info h2{margin:0 0 8px;overflow-wrap:anywhere}.detail-info .mchips{margin-top:0}.detail-info .kpis{margin:12px 0}.detail-info .actions{margin-top:10px}.detail-info .actions .btn{min-width:0;padding-left:8px;padding-right:8px}
+.dimg{width:100%;max-width:260px;height:auto;aspect-ratio:1/1;max-height:none;border-radius:20px;overflow:hidden;margin:0;font-size:64px}.dimg.ph{width:100%;max-width:260px;height:auto;aspect-ratio:1/1;max-height:none;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}.dimg img{object-fit:contain;background:transparent}
 .mchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.mc{font-size:11px;font-weight:800;background:var(--lav-s);color:var(--lav);padding:5px 10px;border-radius:99px}
 .pk{margin-bottom:12px}.pk .hscroll{margin:0 -20px;padding:2px 20px 4px}
 .pick{width:78px;flex-shrink:0;text-align:center;border-radius:15px;padding:5px;border:2px solid transparent;background:none}.pick .th{width:100%;height:70px;border-radius:12px}.pick small{display:block;font-size:10px;font-weight:800;margin-top:4px;line-height:1.2;max-height:24px;overflow:hidden}.pick.sel{border-color:var(--pink);background:var(--pink-s)}
@@ -135,7 +136,7 @@ body{padding-left:240px}
 .stats,.kpis{gap:14px}
 }
 @media(min-width:1300px){.wrap{max-width:1180px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:699px){.dimg,.dimg.ph{width:min(100%,210px);height:auto;aspect-ratio:1;max-height:none;margin-bottom:10px}}
+@media(max-width:699px){.detail-layout{grid-template-columns:minmax(118px,42%) minmax(0,1fr);gap:11px}.detail-layout .dimg{max-height:none}.detail-info h2{font-size:20px}.detail-info .kpis{gap:4px;margin:9px 0}.detail-info .kpi{padding:8px 3px}.detail-info .kpi b{font-size:14px}.detail-info .kpi span{font-size:9px}.detail-info .actions{gap:5px;margin-top:7px}.detail-info .actions .btn{font-size:12px;padding-left:5px;padding-right:5px;min-height:40px}}
 </style>
 </head>
 <body>
@@ -262,8 +263,6 @@ function todayView(){
   ${todays.length?`<h2>You’re all set today ${todays[0].mood||'✨'}</h2>${thumbs(wornIds)}<div class="row"><button class="btn primary" onclick="openLog()">${ico('plus')} Log another</button></div>`
   :`<h2>What made it out of the closet?</h2><p>Log today’s outfit and give your wardrobe a memory.</p><div class="row"><button class="btn primary" onclick="openLog()">Log today’s outfit</button><button class="btn" onclick="openForm()">${ico('plus')} Add piece</button></div>`}</section>
   <div class="stats"><div class="stat"><b>${S.items.length}</b><span>Pieces</span></div><div class="stat"><b>${wk}</b><span>Outfits this week</span></div><div class="stat"><b>${sn}🔥</b><span>Day streak</span></div></div>
-  ${S.items.length?`<div class="sh"><div><h2>Need inspiration?</h2><small>Favours pieces you haven’t worn lately</small></div><button class="link" onclick="shuffle()">Shuffle ↻</button></div>
-  <div class="panel"><div class="sug">${UI.sug.map(id=>{const i=byId(id);return `<div class="s" onclick="openItem('${id}')">${thumb(i)}<small>${esc(i.name)}</small></div>`}).join('')}</div><button class="btn primary" style="width:100%" onclick="openLog(UI.sug)">Wear this look</button></div>`:''}
   ${due.length?`<div class="sh"><div><h2>Due for a wear</h2><small>Unworn or 30+ days in the closet</small></div></div><div class="hscroll">${due.map(i=>`<div class="mini" onclick="openItem('${i.id}')"><div class="ph">${cat(i.type).e}${i.imageUrl?`<img src="${esc(i.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><p>${esc(i.name)}<span>${ST[i.id].n?ST[i.id].days+' days ago':'Never worn'}</span></p></div>`).join('')}</div>`:''}
   <div class="sh"><div><h2>Recently worn</h2><small>Your latest outfits</small></div><button class="link" onclick="go('log')">Full log →</button></div>
   ${S.logs.length?S.logs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(logRow).join(''):empty('Your wear log is ready','Log an outfit and it shows up here.')}`;
@@ -304,11 +303,11 @@ function toggleFav(id){const i=byId(id);if(!i)return;i.favorite=!i.favorite;pers
 function openItem(id){
   const i=byId(id);if(!i)return;const x=ST[id],c=cat(i.type);
   const cpw=!i.price?'—':x.n?money(i.price/x.n):money(i.price);
-  openSheet(`<div class="dimg ph">${c.e}${i.imageUrl?`<img src="${esc(i.imageUrl)}" alt="" onerror="this.remove()">`:''}</div>
+  openSheet(`<div class="detail-layout"><div class="dimg ph">${c.e}${i.imageUrl?`<img src="${esc(i.imageUrl)}" alt="" onerror="this.remove()">`:''}</div><div class="detail-info">
   <h2>${esc(i.name)}</h2><div class="mchips">${[c.s,i.color,i.brand,i.season,...i.tags.map(t=>'#'+t)].filter(Boolean).map(t=>`<span class="mc">${esc(t)}</span>`).join('')}</div>
   <div class="kpis"><div class="kpi"><b>${x.n}</b><span>Wears</span></div><div class="kpi"><b>${x.last?fmt(x.last):'Never'}</b><span>Last worn</span></div><div class="kpi"><b>${cpw}</b><span>${x.n?'Cost / wear':'Price'}</span></div></div>
   <div class="actions"><button class="btn primary" onclick="openLog(['${id}'])">Wear today</button><button class="btn" onclick="toggleFav('${id}');openItem('${id}')">${i.favorite?'♥ Favorited':'♡ Favorite'}</button></div>
-  <div class="actions" style="margin-top:9px"><button class="btn" onclick="openForm('${id}')">Edit</button><button class="btn danger" onclick="delItem('${id}')">Delete</button></div>`);
+  <div class="actions" style="margin-top:9px"><button class="btn" onclick="openForm('${id}')">Edit</button><button class="btn danger" onclick="delItem('${id}')">Delete</button></div></div></div>`);
 }
 function delItem(id){const i=byId(id);if(!i||!confirm(`Delete “${i.name}”? Past wear logs keep their date but lose this piece.`))return;S.items=S.items.filter(x=>x.id!==id);S.combos.forEach(c=>c.itemIds=c.itemIds.filter(z=>z!==id));S.logs.forEach(l=>l.itemIds=l.itemIds.filter(z=>z!==id));persist();remote('deleteItem',id);closeSheet();render();toast('Piece deleted')}
 
