@@ -155,7 +155,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cat=k=>CATS.find(c=>c.k===k)||CATS[0];
-const money=n=>'$'+(Math.round(n*100)/100).toFixed(n%1?2:0);
+const money=n=>'₹'+(Math.round(n*100)/100).toFixed(n%1?2:0);
 const IS_GAS=!!(window.google&&google.script&&google.script.run);
 const CKEY='wearwell.cloud',QKEY='wearwell.queue';
 let CLOUD=null;try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&c.url&&c.token)CLOUD=c}catch(e){}
