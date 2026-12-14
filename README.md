@@ -15,6 +15,8 @@
 6. Tap the gear icon → **Google Sheet sync**. Paste the `/exec` URL and the token, then tap **Save & sync**.
 7. Share → **Add to Home Screen**.
 
+When updating an existing Apps Script backend, deploy a new version from **Deploy → Manage deployments → Edit → New version**. The archive state uses a new `archived` column, which the updated `Code.gs` adds to an existing Items sheet.
+
 If the Sheet is empty and you already have data on the phone, the app offers to upload it. Otherwise the data in the Sheet is loaded.
 
 ## How sync works
